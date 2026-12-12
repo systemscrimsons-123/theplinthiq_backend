@@ -4,6 +4,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
 import { NotificationCategory } from '../mail/mail.types';
 import { Prisma } from '@prisma/client';
+import { resolveFrontendUrl } from '../../common/config/frontend-url';
 
 export type NotificationPreference = 'requests' | 'messages' | 'opportunities' | 'verification' | 'security' | 'governance';
 
@@ -30,7 +31,7 @@ export class NotificationsService {
     private readonly mail: MailService,
     config: ConfigService,
   ) {
-    this.frontendUrl = (config.get<string>('FRONTEND_URL') || 'http://localhost:3000').replace(/\/+$/, '');
+    this.frontendUrl = resolveFrontendUrl(config);
   }
 
   async deliver(userId: string, input: DeliverNotificationInput) {

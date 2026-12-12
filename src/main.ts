@@ -2,8 +2,10 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe, Logger } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import * as path from 'path';
+import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { resolveCorsOrigins } from './common/config/frontend-url';
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
@@ -21,9 +23,7 @@ async function bootstrap() {
   app.setGlobalPrefix('api');
 
   // CORS — restrict to frontend origin in production
-  const corsOrigins = process.env.CORS_ORIGINS
-    ? process.env.CORS_ORIGINS.split(',').map((o) => o.trim())
-    : ['http://localhost:3000', 'https://plinth.demotempwebsite.co.in'];
+  const corsOrigins = resolveCorsOrigins(app.get(ConfigService));
 
   app.enableCors({
     origin: corsOrigins,

@@ -2,11 +2,14 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  Optional,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
 import { SubmitVerificationDto, ReviewVerificationDto } from './dto/verification.dto';
 import { NotificationsService } from '../notifications/notifications.service';
+import { resolveFrontendUrl } from '../../common/config/frontend-url';
 
 @Injectable()
 export class VerificationService {
@@ -14,6 +17,7 @@ export class VerificationService {
     private prisma: PrismaService,
     private mailService: MailService,
     private notifications: NotificationsService,
+    @Optional() private readonly config?: ConfigService,
   ) {}
 
   // ─── Submit verification evidence (by user) ──────────────────────────
@@ -311,7 +315,7 @@ export class VerificationService {
       'Member';
 
     const adminEmail = process.env.ADMIN_EMAIL || process.env.SMTP_USER || 'admin@plinth.art';
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+    const frontendUrl = resolveFrontendUrl(this.config);
 
     // 1. Notify Curation / Admin Team
     try {

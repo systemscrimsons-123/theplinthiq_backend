@@ -248,11 +248,11 @@ export class StorageService {
       }
     } else {
       // Local fallback mode
-      const uploadsDir = path.join(process.cwd(), 'uploads', cleanFolder);
-      if (!fs.existsSync(uploadsDir)) {
-        fs.mkdirSync(uploadsDir, { recursive: true });
+      const localFilePath = path.join(process.cwd(), 'uploads', key);
+      const targetDir = path.dirname(localFilePath);
+      if (!fs.existsSync(targetDir)) {
+        fs.mkdirSync(targetDir, { recursive: true });
       }
-      const localFilePath = path.join(uploadsDir, `${timestamp}-${randomSuffix}-${sanitizedName}`);
       fs.writeFileSync(localFilePath, file.buffer);
 
       const port = this.config.get<number>('PORT') || 3001;

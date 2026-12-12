@@ -23,6 +23,7 @@ import { UserRole, AccountStatus, VerificationStatus } from '@prisma/client';
 import { ConfigService } from '@nestjs/config';
 import { MailService } from '../mail/mail.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { resolveFrontendUrl } from '../../common/config/frontend-url';
 
 @Injectable()
 export class AuthService {
@@ -35,13 +36,7 @@ export class AuthService {
     private config: ConfigService,
     private notifications: NotificationsService,
   ) {
-    const isProd = this.config.get<string>('NODE_ENV') === 'production';
-    const defaultFrontendUrl = isProd
-      ? 'https://plinth.demotempwebsite.co.in'
-      : 'http://localhost:3000';
-    this.frontendUrl = (
-      this.config.get<string>('FRONTEND_URL') || defaultFrontendUrl
-    ).replace(/\/+$/, '');
+    this.frontendUrl = resolveFrontendUrl(this.config);
   }
 
   // ─── Signup ─────────────────────────────────────────────────────────

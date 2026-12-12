@@ -99,4 +99,40 @@ describe('AuthService settings auditing', () => {
     expect(user.fullName).toBe('Admin Aditi Patil');
     expect(user).not.toHaveProperty('passwordHash');
   });
+
+  it('uses https://theplinthiq.com for reset links in production when FRONTEND_URL is unset', async () => {
+    const prisma = {
+      user: {
+        findUnique: jest.fn<(args: any) => Promise<any>>().mockResolvedValue({
+          id: 'user-1',
+          email1: 'member@example.com',
+        }),
+      },
+    };
+    const jwtService = {
+      sign: jest.fn(() => 'reset-tok-1'),
+    };
+    const mailService = {
+      sendPasswordResetEmail: jest.fn<(...args: any[]) => Promise<any>>().mockResolvedValue({ success: true }),
+    };
+    const config = {
+      get: jest.fn((key: string) => (key === 'NODE_ENV' ? 'production' : undefined)),
+    };
+    const service = new AuthService(
+      prisma as any,
+      jwtService as any,
+      mailService as any,
+      config as any,
+      { deliver: jest.fn() } as any,
+    );
+
+    const result = await service.forgotPassword('member@example.com');
+
+    expect(result.dev_reset_url).toBe('https://theplinthiq.com/reset-password?token=reset-tok-1');
+    expect(mailService.sendPasswordResetEmail).toHaveBeenCalledWith(
+      'member@example.com',
+      'member',
+      'reset-tok-1',
+    );
+  });
 });

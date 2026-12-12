@@ -4,13 +4,19 @@ import {
   Body,
   HttpCode,
   HttpStatus,
+  Optional,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { MailService } from './mail.service';
 import { SendCustomMailDto, TestMailDto } from './dto/send-mail.dto';
+import { resolveFrontendUrl } from '../../common/config/frontend-url';
 
 @Controller('mail')
 export class MailController {
-  constructor(private readonly mailService: MailService) {}
+  constructor(
+    private readonly mailService: MailService,
+    @Optional() private readonly config?: ConfigService,
+  ) {}
 
   /**
    * Universal endpoint for sending emails with CC, BCC, Attachments, HTML, and Text.
@@ -57,13 +63,19 @@ export class MailController {
         'This is a confirmation test sent from the PLINTH IQ backend mail service using HawkHost SMTP (lax028.hawkhost.com:587). Full support for CC, BCC, HTML templates, and file attachments is active.',
       details: [
         { label: 'SMTP Host', value: 'lax028.hawkhost.com:587' },
-        { label: 'Sender', value: 'info@demotempwebsite.co.in' },
+        {
+          label: 'Sender',
+          value:
+            this.config?.get<string>('SMTP_FROM') ||
+            this.config?.get<string>('SMTP_USER') ||
+            'info@demotempwebsite.co.in',
+        },
         { label: 'Timestamp', value: new Date().toISOString() },
         { label: 'Encryption', value: 'STARTTLS (TLSv1.2/1.3)' },
       ],
       ctaButton: {
         label: 'Open THE PLINTH IQ Platform',
-        url: 'http://localhost:3000',
+        url: resolveFrontendUrl(this.config),
       },
     });
 

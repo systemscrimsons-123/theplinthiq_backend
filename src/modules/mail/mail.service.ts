@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as nodemailer from 'nodemailer';
 import type { Transporter } from 'nodemailer';
+import { resolveFrontendUrl } from '../../common/config/frontend-url';
 import {
   SendMailOptions,
   NotificationEmailPayload,
@@ -22,14 +23,7 @@ export class MailService {
     const pass = this.config.get<string>('SMTP_PASS', 'bP@$Eb}yuCxtKG.V');
     this.fromAddress =
       this.config.get<string>('SMTP_FROM', 'THE PLINTH IQ <info@demotempwebsite.co.in>');
-    
-    const isProd = this.config.get<string>('NODE_ENV') === 'production';
-    const defaultFrontendUrl = isProd
-      ? 'https://plinth.demotempwebsite.co.in'
-      : 'http://localhost:3000';
-    this.frontendUrl = (
-      this.config.get<string>('FRONTEND_URL') || defaultFrontendUrl
-    ).replace(/\/+$/, '');
+    this.frontendUrl = resolveFrontendUrl(this.config);
 
     this.transporter = nodemailer.createTransport({
       host,
