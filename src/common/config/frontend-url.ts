@@ -25,7 +25,8 @@ export function resolveFrontendUrl(config?: ConfigReader): string {
 }
 
 /**
- * Resolves allowed CORS origins from CORS_ORIGINS or environment defaults.
+ * Resolves allowed CORS origins from CORS_ORIGINS or environment defaults,
+ * always ensuring the local development frontend origin is permitted.
  */
 export function resolveCorsOrigins(config?: ConfigReader): string[] {
   const rawOrigins = readEnv('CORS_ORIGINS', config);
@@ -35,7 +36,7 @@ export function resolveCorsOrigins(config?: ConfigReader): string[] {
       .map((origin) => origin.trim().replace(/\/+$/, ''))
       .filter(Boolean);
     if (parsed.length > 0) {
-      return Array.from(new Set(parsed));
+      return Array.from(new Set([...parsed, DEVELOPMENT_FRONTEND_URL]));
     }
   }
 

@@ -78,7 +78,7 @@ describe('frontend-url config helpers', () => {
     ]);
   });
 
-  it('parses and normalizes comma-separated CORS_ORIGINS', () => {
+  it('parses and normalizes comma-separated CORS_ORIGINS and retains localhost:3000', () => {
     expect(
       resolveCorsOrigins(
         makeConfig({
@@ -86,6 +86,20 @@ describe('frontend-url config helpers', () => {
             ' https://theplinthiq.com/ , https://www.theplinthiq.com, https://theplinthiq.com ',
         }),
       ),
-    ).toEqual(['https://theplinthiq.com', 'https://www.theplinthiq.com']);
+    ).toEqual([
+      'https://theplinthiq.com',
+      'https://www.theplinthiq.com',
+      DEVELOPMENT_FRONTEND_URL,
+    ]);
+  });
+
+  it('deduplicates localhost:3000 when already listed in CORS_ORIGINS', () => {
+    expect(
+      resolveCorsOrigins(
+        makeConfig({
+          CORS_ORIGINS: 'http://localhost:3000/, https://theplinthiq.com',
+        }),
+      ),
+    ).toEqual([DEVELOPMENT_FRONTEND_URL, 'https://theplinthiq.com']);
   });
 });
